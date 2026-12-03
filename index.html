@@ -945,12 +945,323 @@ footer a:hover { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal, .reveal.in { opacity: 1; transform: none; transition: none; }
-  .status-dot, .caret, #lb { animation: none; }
+  #intro { display: none !important; }
+  .reveal, .reveal.in, .hero-stagger, body.loaded .hero-stagger, .sec-head, .sec-head.in, .ach-card, .ch, body.loaded .ch {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  h2::after { transform: scaleX(1) !important; transition: none !important; }
+  .status-dot, .caret, #lb, .hero-orb, .marquee-track, .scroll-cue, .grad-text { animation: none !important; }
+}
+
+/* ===== INTRO, LANDING & TEXT ANIMATIONS ===== */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: transform .72s cubic-bezier(.76, 0, .24, 1), opacity .55s ease;
+}
+#intro.done {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.intro-mark {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font: 800 22px/1 var(--font);
+  letter-spacing: -0.04em;
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--accent) 40%, transparent);
+  animation: introPop .5s cubic-bezier(.16, 1, .3, 1) both;
+}
+.intro-name {
+  font: 600 13px/1 var(--mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text);
+  overflow: hidden;
+  animation: introFade .45s .12s cubic-bezier(.16, 1, .3, 1) both;
+}
+.intro-bar {
+  width: 140px;
+  height: 2px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.intro-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform-origin: left;
+  animation: introFill .65s cubic-bezier(.4, 0, .2, 1) both;
+}
+@keyframes introPop {
+  from { opacity: 0; transform: scale(.75) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes introFade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes introFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Hero ambient orbs */
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.22;
+}
+.hero-orb.orb-1 {
+  width: 360px;
+  height: 360px;
+  left: -100px;
+  top: -40px;
+  background: var(--accent);
+  animation: orbDrift 14s ease-in-out infinite alternate;
+}
+.hero-orb.orb-2 {
+  width: 280px;
+  height: 280px;
+  right: 8%;
+  bottom: -40px;
+  background: var(--accent-2);
+  animation: orbDrift 18s -6s ease-in-out infinite alternate;
+}
+@keyframes orbDrift {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(48px, -32px) scale(1.18); }
+}
+
+/* Hero landing stagger */
+.hero-stagger {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .7s cubic-bezier(.16, 1, .3, 1), transform .7s cubic-bezier(.16, 1, .3, 1);
+  transition-delay: var(--hd, 0ms);
+}
+body.loaded .hero-stagger {
+  opacity: 1;
+  transform: none;
+}
+
+/* Kinetic hero name reveal + gradient shimmer */
+#h-name {
+  overflow: hidden;
+  padding-bottom: 4px;
+}
+.ch-word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.ch {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(115%) rotate(4deg);
+  filter: blur(4px);
+  transition:
+    opacity .65s cubic-bezier(.16, 1, .3, 1),
+    transform .7s cubic-bezier(.16, 1, .3, 1),
+    filter .65s ease,
+    color .2s;
+  transition-delay: calc(var(--i, 0) * 38ms + 120ms);
+}
+body.loaded .ch {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.ch:hover {
+  color: var(--accent);
+  transform: translateY(-5px);
+  transition-delay: 0ms;
+}
+.grad-text {
+  background: linear-gradient(120deg, var(--text) 15%, var(--accent) 50%, var(--accent-2) 85%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 8s ease-in-out infinite alternate;
+}
+@keyframes shimmer {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+/* Primary button sheen */
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+}
+.btn.primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-22deg);
+  transition: left .65s ease;
+}
+.btn.primary:hover::after { left: 135%; }
+
+/* Scroll-down cue */
+.scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  font: 500 12.5px/1 var(--mono);
+  color: var(--muted);
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity .3s, color .2s;
+  animation: cueBob 2.4s ease-in-out infinite;
+}
+.scroll-cue:hover { color: var(--accent); opacity: 1; }
+.scroll-cue.hide { opacity: 0; pointer-events: none; }
+@keyframes cueBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* Skills marquee ribbon */
+.marquee {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-solid) 65%, transparent);
+  overflow: hidden;
+  padding: 12px 0;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-track span, .marquee-track i {
+  font: 500 12.5px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-right: 26px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.marquee-track i { font-style: normal; color: var(--accent); }
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Section heading text reveal + animated underline */
+.sec-head {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .65s cubic-bezier(.16, 1, .3, 1), transform .65s cubic-bezier(.16, 1, .3, 1);
+}
+.sec-head.in {
+  opacity: 1;
+  transform: none;
+}
+h2 {
+  position: relative;
+  display: inline-block;
+}
+h2::after {
+  content: "";
+  display: block;
+  height: 3px;
+  width: 54px;
+  margin-top: 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .75s .18s cubic-bezier(.16, 1, .3, 1);
+}
+.sec-head.in h2::after { transform: scaleX(1); }
+
+/* Staggered card reveals & subtle spotlight hover */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity .6s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+    transform .65s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+    border-color .22s ease,
+    box-shadow .22s ease;
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+.card {
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s ease;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%);
+}
+.card:hover::before { opacity: 1; }
+
+/* Achievement card filter-in animation */
+.ach-card {
+  animation: cardIn .45s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Skill chip pop-in */
+.reveal.in .chip {
+  animation: chipPop .45s cubic-bezier(.16, 1, .3, 1) calc(var(--ci, 0) * 40ms + 120ms) both;
+}
+@keyframes chipPop {
+  from { opacity: 0; transform: translateY(8px) scale(.9); }
+  to { opacity: 1; transform: none; }
 }
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true">
+  <div class="intro-inner">
+    <div class="intro-mark">DM</div>
+    <div class="intro-name">Deekshith M D</div>
+    <div class="intro-bar"><span></span></div>
+  </div>
+</div>
 <a class="skip-link" href="#main">Skip to main content</a>
 <div id="bar" aria-hidden="true"></div>
 
@@ -974,15 +1285,17 @@ footer a:hover { color: var(--accent); }
 </nav>
 
 <header id="top" class="hero">
+  <div class="hero-orb orb-1" aria-hidden="true"></div>
+  <div class="hero-orb orb-2" aria-hidden="true"></div>
   <canvas id="nn" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="hero-content">
-      <div class="status-pill"><span class="status-dot" aria-hidden="true"></span> Open to AI/ML &amp; Software Internships</div>
-      <p class="eyebrow" id="h-role"></p>
+      <div class="status-pill hero-stagger" style="--hd:40ms"><span class="status-dot" aria-hidden="true"></span> Open to AI/ML &amp; Software Internships</div>
+      <p class="eyebrow hero-stagger" style="--hd:100ms" id="h-role"></p>
       <h1 id="h-name"></h1>
-      <p class="lead" id="h-intro"></p>
-      <p class="typed-row">Exploring <span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
-      <div class="hero-actions">
+      <p class="lead hero-stagger" style="--hd:340ms" id="h-intro"></p>
+      <p class="typed-row hero-stagger" style="--hd:430ms">Exploring <span id="typed"></span><span class="caret" aria-hidden="true"></span></p>
+      <div class="hero-actions hero-stagger" style="--hd:520ms">
         <a class="btn primary" href="#projects">View Projects →</a>
         <a class="btn" href="#contact">Get in Touch</a>
         <div class="social-inline">
@@ -997,13 +1310,19 @@ footer a:hover { color: var(--accent); }
     </div>
 
     <div class="highlights" aria-label="Key highlights">
-      <div class="stat"><strong>2× Award Winner</strong><span>Best Software Team &amp; Tech Nexus</span></div>
-      <div class="stat"><strong>96.6% · 93%</strong><span>Centum in Math &amp; Computer Science</span></div>
-      <div class="stat"><strong>Google &amp; Kaggle</strong><span>Gemini &amp; Python Certified</span></div>
-      <div class="stat"><strong>AI/ML &amp; Flutter</strong><span>Python, Dart, C++, Supabase</span></div>
+      <div class="stat hero-stagger" style="--hd:600ms"><strong>2× Award Winner</strong><span>Best Software Team &amp; Tech Nexus</span></div>
+      <div class="stat hero-stagger" style="--hd:690ms"><strong>96.6% · 93%</strong><span>Centum in Math &amp; Computer Science</span></div>
+      <div class="stat hero-stagger" style="--hd:780ms"><strong>Google &amp; Kaggle</strong><span>Gemini &amp; Python Certified</span></div>
+      <div class="stat hero-stagger" style="--hd:870ms"><strong>AI/ML &amp; Flutter</strong><span>Python, Dart, C++, Supabase</span></div>
     </div>
+
+    <a href="#projects" class="scroll-cue hero-stagger" id="scroll-cue" style="--hd:960ms">Scroll to explore ↓</a>
   </div>
 </header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
 
 <main id="main">
   <section id="projects" aria-labelledby="p-h">
@@ -1243,11 +1562,35 @@ const el = (tag, cls, text) => {
 };
 
 /* Populate basic content */
-$('h-name').textContent = DATA.name;
+(function buildHeroName() {
+  const h = $('h-name');
+  h.setAttribute('aria-label', DATA.name);
+  h.textContent = '';
+  let idx = 0;
+  DATA.name.split(' ').forEach((word, wi, arr) => {
+    const wSpan = el('span', 'ch-word');
+    [...word].forEach(ch => {
+      const s = el('span', 'ch grad-text', ch);
+      s.style.setProperty('--i', idx++);
+      s.setAttribute('aria-hidden', 'true');
+      wSpan.append(s);
+    });
+    h.append(wSpan);
+    if (wi < arr.length - 1) h.append(document.createTextNode(' '));
+  });
+})();
 $('h-role').textContent = DATA.role;
 $('h-intro').textContent = DATA.intro;
 $('about-text').textContent = DATA.about;
 $('yr').textContent = new Date().getFullYear();
+
+/* Skills marquee */
+(function buildMarquee() {
+  const items = ["Python", "Flutter", "Dart", "C++", "AI & Machine Learning", "Supabase", "Git & GitHub", "Healthcare AI", "Hackathon Builder"];
+  const track = $('marquee-track');
+  const doubled = [...items, ...items, ...items, ...items];
+  doubled.forEach(txt => track.append(el('span', '', txt), el('i', '', '✦')));
+})();
 
 DATA.education.forEach(item => {
   const li = el('li', 'edu-item');
@@ -1257,18 +1600,24 @@ DATA.education.forEach(item => {
 
 DATA.hobbies.forEach(h => $('hobbies').append(el('span', 'chip', h)));
 
+let chipIndex = 0;
 DATA.skillGroups.forEach(g => {
   const wrap = el('div', 'sg');
   wrap.append(el('h4', '', g.title));
   const chips = el('div', 'chips');
-  g.items.forEach(item => chips.append(el('span', g.cert ? 'chip cert-chip' : 'chip', item)));
+  g.items.forEach(item => {
+    const c = el('span', g.cert ? 'chip cert-chip' : 'chip', item);
+    c.style.setProperty('--ci', chipIndex++);
+    chips.append(c);
+  });
   wrap.append(chips);
   $('skills').append(wrap);
 });
 
 /* Render projects */
-DATA.projects.forEach(p => {
+DATA.projects.forEach((p, idx) => {
   const card = el('article', 'card proj-card reveal' + (p.featured ? ' featured' : ''));
+  card.style.setProperty('--d', (idx * 90) + 'ms');
   const top = el('div', 'proj-top');
   const bCls = p.badgeType === 'award' ? 'badge award' : p.badgeType === 'neutral' ? 'badge neutral' : 'badge';
   top.append(el('span', bCls, p.badge));
@@ -1305,8 +1654,9 @@ function renderAchievements() {
   const grid = $('ach-grid');
   grid.textContent = '';
   const list = activeCat === 'all' ? DATA.achievements : DATA.achievements.filter(a => a.cat === activeCat);
-  list.forEach(a => {
+  list.forEach((a, idx) => {
     const card = el('article', 'card ach-card');
+    card.style.setProperty('--d', (idx * 55) + 'ms');
     card.append(el('h3', '', a.t), el('p', '', a.d));
     const imgs = CERT_IMGS[a.cert] || [];
     if (imgs.length) {
@@ -1426,12 +1776,30 @@ const PH = ["AI & machine learning", "healthcare AI workflows", "Flutter apps", 
   })();
 })();
 
-/* Scroll progress + active nav link */
+/* Intro curtain & landing choreography */
+(function () {
+  const intro = $('intro');
+  if (RM || !intro) {
+    if (intro) intro.remove();
+    document.body.classList.add('loaded');
+    return;
+  }
+  const finish = () => {
+    intro.classList.add('done');
+    document.body.classList.add('loaded');
+    setTimeout(() => intro.remove(), 800);
+  };
+  setTimeout(finish, 720);
+})();
+
+/* Scroll progress + active nav link + scroll cue fade */
 const secIds = ['projects', 'achievements', 'about', 'contact'];
 const secEls = secIds.map(id => $(id));
+const scrollCue = $('scroll-cue');
 function onScroll() {
   const h = document.documentElement;
   $('bar').style.transform = 'scaleX(' + (scrollY / Math.max(1, h.scrollHeight - innerHeight)) + ')';
+  if (scrollCue) scrollCue.classList.toggle('hide', scrollY > 80);
   let cur = '';
   secEls.forEach(s => { if (s.getBoundingClientRect().top <= innerHeight * 0.4) cur = s.id; });
   if (scrollY < 120) cur = '';
@@ -1444,13 +1812,24 @@ addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
 onScroll();
 
-/* Scroll reveal */
+/* Scroll reveal for cards and section headings */
 const io = new IntersectionObserver(entries => {
   entries.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   });
-}, { threshold: 0.1 });
-document.querySelectorAll('.reveal').forEach(n => io.observe(n));
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal, .sec-head').forEach(n => io.observe(n));
+
+/* Subtle cursor spotlight on cards (desktop pointer only) */
+if (!RM && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest && e.target.closest('.card');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+}
 
 /* Interactive neural-network canvas in hero */
 (function () {
